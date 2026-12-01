@@ -99,14 +99,13 @@ export function firstNameCompatible(nick: string, first: string, minPrefix = 3):
   const [short, long] = nick.length <= first.length ? [nick, first] : [first, nick]
   const extra = long.length - short.length
   // Truncagem (dani↔daniela, rafa↔rafael, jander↔janderson). Apelido curto (≤4)
-  // ou nome claramente mais longo (+3) — evita maria↔mariana (prefixo quase inteiro).
-  if (
-    extra >= 1 &&
-    long.startsWith(short) &&
-    short.length >= minPrefix &&
-    (short.length <= 4 || extra >= 3)
-  ) {
-    return true
+  // ou expansão tipicamente de apelido (+son/ela/…) — evita mauri↔mauricio e maria↔mariana.
+  if (extra >= 1 && long.startsWith(short) && short.length >= minPrefix) {
+    if (short.length <= 4) return true
+    const rem = long.slice(short.length)
+    // Continuação de prenome distinto (Mauricio, Fabricio…), não apelido.
+    if (/^(cio|cia)\b/.test(rem) || rem === 'cio' || rem === 'cia') return false
+    if (extra >= 3) return true
   }
   if (extra >= 2 && long.endsWith(short) && short.length >= 4) return true
   // manu↔manoel: apelido fonético, não é truncagem (manu não prefixa manoel).

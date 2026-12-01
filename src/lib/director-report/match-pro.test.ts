@@ -120,6 +120,7 @@ describe('firstNameCompatible / namesLooselyMatch', () => {
     expect(firstNameCompatible('marcos', 'marcia')).toBe(false)
     expect(firstNameCompatible('joao', 'joaquim')).toBe(false)
     expect(firstNameCompatible('maria', 'mariana')).toBe(false)
+    expect(firstNameCompatible('mauri', 'mauricio')).toBe(false)
     expect(
       namesLooselyMatch(occupancyMergeKey('Paulo Silva'), occupancyMergeKey('Paula Silva')),
     ).toBe(false)
@@ -134,6 +135,12 @@ describe('firstNameCompatible / namesLooselyMatch', () => {
     ).toBe(false)
     expect(
       namesLooselyMatch(occupancyMergeKey('Maria Silva'), occupancyMergeKey('Mariana Silva')),
+    ).toBe(false)
+    expect(
+      namesLooselyMatch(
+        occupancyMergeKey('Mauri Lima'),
+        occupancyMergeKey('Mauricio De Carvalho Lima'),
+      ),
     ).toBe(false)
   })
 })
