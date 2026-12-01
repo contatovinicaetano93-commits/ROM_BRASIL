@@ -121,6 +121,8 @@ describe('firstNameCompatible / namesLooselyMatch', () => {
     expect(firstNameCompatible('joao', 'joaquim')).toBe(false)
     expect(firstNameCompatible('maria', 'mariana')).toBe(false)
     expect(firstNameCompatible('mauri', 'mauricio')).toBe(false)
+    expect(firstNameCompatible('patri', 'patricia')).toBe(true)
+    expect(firstNameCompatible('leti', 'leticia')).toBe(true)
     expect(
       namesLooselyMatch(occupancyMergeKey('Paulo Silva'), occupancyMergeKey('Paula Silva')),
     ).toBe(false)
