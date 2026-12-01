@@ -1056,7 +1056,13 @@ export async function listContactsOwnedByIds(
   opts?: {
     limit?: number
     query?: string | null
-    orderBy?: 'urgency' | 'name'
+    orderBy?: 'urgency' | 'name' | 'last_done'
+    /**
+     * ISO de última vez por id. Usado quando `orderBy` é `last_done`,
+     * antes do corte da página — senão o slice alfabético some com quem
+     * veio recente e o nome cai depois do limite.
+     */
+    lastDoneAt?: ReadonlyMap<string, string> | null
     pendingOnly?: boolean
     urgencyQueue?: 'overdue' | 'due_soon' | 'scheduled' | null
   },
@@ -1095,7 +1101,15 @@ export async function listContactsOwnedByIds(
   else if (queue === 'due_soon') items = items.filter((c) => c.overdue === 0 && c.due_soon > 0)
   else if (queue === 'scheduled') items = items.filter((c) => c.scheduled_soon > 0)
 
-  if (opts?.orderBy === 'name' && !opts?.pendingOnly && !queue) {
+  if (opts?.orderBy === 'last_done') {
+    const rank = opts.lastDoneAt
+    items = [...items].sort((a, b) => {
+      const aa = rank?.get(a.id) ?? ''
+      const bb = rank?.get(b.id) ?? ''
+      if (aa !== bb) return aa < bb ? 1 : -1
+      return (a.name ?? '').localeCompare(b.name ?? '', 'pt-BR', { sensitivity: 'base' })
+    })
+  } else if (opts?.orderBy === 'name' && !opts?.pendingOnly && !queue) {
     items = [...items].sort((a, b) =>
       (a.name ?? '').localeCompare(b.name ?? '', 'pt-BR', { sensitivity: 'base' }),
     )
