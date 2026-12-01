@@ -1025,11 +1025,7 @@ function ContatosPageContent() {
               {(mode === 'reactivate' || mode === 'novos') && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setIgnoreUrlFilters(true)
-                    setLoading(true)
-                    setMode('search')
-                  }}
+                  onClick={() => selectMode('search')}
                   className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-gold"
                 >
                   Buscar contato

@@ -112,11 +112,7 @@ export async function GET(req: NextRequest) {
     const ownedIds = proScope ? await listContactIdsOwnedByProfessional(proScope) : null
 
     if (serviceOptionsOnly) {
-      const variants = proScope
-        ? (await listMatchingProfessionalNameVariants(proScope)).filter(
-            (name) => !/[,;/|]/.test(name),
-          )
-        : null
+      const variants = proScope ? await listMatchingProfessionalNameVariants(proScope) : null
       const options = await listServiceFamilyOptions({
         contactIds: ownedIds,
         professionalNameVariants: variants,
@@ -295,9 +291,7 @@ export async function GET(req: NextRequest) {
       let scopedIds = ownedIds
       let lastDoneById: Map<string, string> | null = null
       if (serviceFamily) {
-        const variants = (await listMatchingProfessionalNameVariants(proScope)).filter(
-          (name) => !/[,;/|]/.test(name),
-        )
+        const variants = await listMatchingProfessionalNameVariants(proScope)
         const filtered = await filterContactIdsByServiceLastDone(ownedIds, {
           serviceFamily,
           lastDoneFrom,
@@ -313,7 +307,8 @@ export async function GET(req: NextRequest) {
           limit,
           query,
           pendingOnly: serviceFamily ? false : pendingOnly,
-          orderBy: serviceFamily ? 'name' : sort === 'name' ? 'name' : 'urgency',
+          orderBy: serviceFamily ? 'last_done' : sort === 'name' ? 'name' : 'urgency',
+          lastDoneAt: lastDoneById,
           urgencyQueue: serviceFamily ? null : urgencyQueue,
         }),
         countOwnedUrgencyQueues(ownedIds),
