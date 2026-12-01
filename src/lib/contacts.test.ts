@@ -3,6 +3,7 @@ import {
   mergeContactStatus,
   isUniqueViolation,
   resolveUpsertPhone,
+  contactUpsertLockKeys,
 } from '@/lib/contacts'
 
 describe('mergeContactStatus', () => {
@@ -72,5 +73,20 @@ describe('isUniqueViolation', () => {
       ),
     ).toBe(true)
     expect(isUniqueViolation(new Error('timeout'))).toBe(false)
+  })
+})
+
+describe('contactUpsertLockKeys', () => {
+  it('trava telefone e avec juntos (corrida cruzada do sync)', () => {
+    expect(contactUpsertLockKeys('+5511999999999', '1119172')).toEqual([
+      'phone:+5511999999999',
+      'avec:1119172',
+    ])
+  })
+
+  it('só telefone ou só avec quando o outro falta', () => {
+    expect(contactUpsertLockKeys('+5511999999999', null)).toEqual(['phone:+5511999999999'])
+    expect(contactUpsertLockKeys(null, '1119172')).toEqual(['avec:1119172'])
+    expect(contactUpsertLockKeys(null, null)).toEqual([])
   })
 })
