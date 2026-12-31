@@ -56,6 +56,18 @@ describe('filterByProfessionalName', () => {
       '5',
     ])
   })
+
+  it('não entrega agenda da Alison para a Alisson', () => {
+    const rows = [
+      { id: '1', professional_name: 'Alison Alvarez' },
+      { id: '2', professional_name: 'Alison' },
+      { id: '3', professional_name: 'Alisson De Souza Oliveira' },
+    ]
+    expect(filterByProfessionalName(rows, 'Alisson De Souza Oliveira').map((r) => r.id)).toEqual([
+      '3',
+    ])
+    expect(filterByProfessionalName(rows, 'Alison Alvarez').map((r) => r.id)).toEqual(['1', '2'])
+  })
 })
 
 describe('preferredProfessionalNameVariants', () => {

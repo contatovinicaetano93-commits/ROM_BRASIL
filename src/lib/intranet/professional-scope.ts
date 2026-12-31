@@ -1,14 +1,29 @@
 import type { AuthSession } from '@/lib/auth'
 import { getSql } from '@/lib/db'
-import {
-  namesLooselyMatch,
-  occupancyMergeKey,
-} from '@/lib/director-report/match-pro'
+import { namesLooselyMatch, occupancyMergeKey } from '@/lib/director-report/match-pro'
+import { listDirectorProfessionals } from '@/lib/director-report/professionals'
 import { findEmployeeById } from '@/lib/employees'
+import {
+  avecNameBelongsToProfessional,
+  identityFromProfessionalName,
+  resolveEmployeeAvecIdentity,
+  splitAvecProfessionalNameList,
+  type AvecProfessionalIdentity,
+  type AvecRosterPerson,
+} from '@/lib/intranet/avec-pro-identity'
+
+function currentRoster(): AvecRosterPerson[] {
+  return listDirectorProfessionals(true)
+}
+
+function identityForScope(professionalName: string): AvecProfessionalIdentity {
+  return identityFromProfessionalName(professionalName, currentRoster())
+}
 
 /**
  * Nome Avec vinculado ao colaborador logado.
- * Com `professional_name`, a carteira de Contatos é só quem tem esse profissional
+ * Prefere `avec_pro_id` (id estável do roster) e só então o nome.
+ * Com vínculo, a carteira de Contatos é só quem tem esse profissional
  * como preferência (cabelo/manicure) — inclusive Dono/financeiro com vínculo Avec
  * (ex.: Romeu). Quem ele só atendeu uma vez, com preferido de outro, não entra.
  * Agenda / Meu dia continuam filtrando pelo nome no serviço do dia.
@@ -19,8 +34,9 @@ export async function resolveSessionProfessionalScope(
 ): Promise<string | null> {
   if (!session?.employeeId) return null
   const employee = await findEmployeeById(session.employeeId)
-  const name = employee?.professional_name?.trim()
-  return name || null
+  if (!employee) return null
+  const identity = resolveEmployeeAvecIdentity(employee, currentRoster())
+  return identity?.name ?? null
 }
 
 /** Compara nomes de profissional com a mesma chave do relatório (acentos/case). */
@@ -35,9 +51,9 @@ export function professionalNamesMatch(
 }
 
 /**
- * Match amplo: chave canônica OU nomes frouxos (Romeu ↔ Romeu Felipe,
- * apelido Avec ↔ nome completo do cadastro).
- * Aceita também listas Avec com vários pros: "DORA,ROMEU FELIPE".
+ * Match amplo legado (chave canônica OU nomes frouxos).
+ * A carteira e a agenda usam dono único no roster/`avec_pro_id`.
+ * Este helper permanece para testes e diagnóstico do match antigo.
  */
 export function professionalNameOwns(
   candidateName: string | null | undefined,
@@ -61,18 +77,17 @@ function ownsSingleProfessionalName(raw: string, sessionProfessionalName: string
  * (`"ALINE,ROMEU FELIPE"`). Quebra por vírgula / barra / ponto-e-vírgula.
  */
 export function splitProfessionalNameList(raw: string): string[] {
-  return raw
-    .split(/[,;/|]+/)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0)
+  return splitAvecProfessionalNameList(raw)
 }
 
-/** Nomes brutos na base que batem com o profissional da sessão. */
+/** Nomes brutos na base que pertencem de forma única ao profissional da sessão. */
 export async function listMatchingProfessionalNameVariants(
   professionalName: string,
 ): Promise<string[]> {
   const name = professionalName.trim()
   if (!name) return []
+  const roster = currentRoster()
+  const identity = identityFromProfessionalName(name, roster)
   const sql = getSql()
   const rows = (await sql`
     select distinct trim(n) as name from (
@@ -92,11 +107,12 @@ export async function listMatchingProfessionalNameVariants(
   `) as { name: string }[]
 
   const matched = new Set<string>()
+  matched.add(identity.name)
   matched.add(name)
   for (const row of rows) {
     const candidate = row.name?.trim()
     if (!candidate) continue
-    if (professionalNameOwns(candidate, name)) matched.add(candidate)
+    if (avecNameBelongsToProfessional(candidate, identity, roster)) matched.add(candidate)
   }
   return [...matched]
 }
@@ -160,12 +176,16 @@ export async function contactBelongsToProfessional(
   return rows.length > 0
 }
 
-/** Filtra linhas de agenda/pipeline pelo nome do profissional no serviço. */
+/** Filtra linhas de agenda/pipeline pelo profissional dono único no roster. */
 export function filterByProfessionalName<T extends { professional_name?: string | null }>(
   rows: readonly T[],
   professionalName: string,
 ): T[] {
-  return rows.filter((row) => professionalNameOwns(row.professional_name, professionalName))
+  const roster = currentRoster()
+  const identity = identityForScope(professionalName)
+  return rows.filter((row) =>
+    avecNameBelongsToProfessional(row.professional_name, identity, roster),
+  )
 }
 
 /** Filtra playbook / filas para só contatos do profissional. */
@@ -181,6 +201,8 @@ export function filterByOwnedContactIds<T extends { contact_id: string }>(
 /** Chave de cache estável (acentos/case) para escopo por profissional. */
 export function professionalScopeCacheKey(professionalName: string | null): string {
   if (!professionalName) return 'all'
-  const key = occupancyMergeKey(professionalName)
+  const identity = identityFromProfessionalName(professionalName, currentRoster())
+  if (identity.avecProId) return `id:${identity.avecProId}`
+  const key = occupancyMergeKey(identity.name)
   return key || 'all'
 }

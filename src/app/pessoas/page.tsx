@@ -347,6 +347,13 @@ export default function PessoasPage() {
             {formatCoveragePct(coverage.pct_floor_linked)})
           </p>
         ) : null}
+        {canManage ? (
+          <p className="mb-3 text-xs">
+            <a href="/admin/avec-pro-links" className="text-gold hover:underline">
+              Diagnóstico de vínculos Avec (somente leitura)
+            </a>
+          </p>
+        ) : null}
         {error ? <p className="mb-3 text-sm text-danger">{error}</p> : null}
         {notice ? <p className="mb-3 text-sm text-success">{notice}</p> : null}
         <ul className="divide-y divide-border">
@@ -415,7 +422,10 @@ export default function PessoasPage() {
                       {professionals.length > 0 ? (
                         <select
                           value={
-                            professionals.find((pro) => pro.name === editProfessionalName)?.id ?? ''
+                            professionals.find((pro) => pro.avec_pro_id && pro.avec_pro_id === editAvecProId)
+                              ?.id ??
+                            professionals.find((pro) => pro.name === editProfessionalName)?.id ??
+                            ''
                           }
                           onChange={(e) => {
                             const pro = professionals.find((item) => item.id === e.target.value)

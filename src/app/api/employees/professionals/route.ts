@@ -16,22 +16,29 @@ export async function GET(_req: NextRequest) {
 
   const roster = listDirectorReportProfessionals(true)
   const employees = await listEmployees()
+  const linkedById = new Map<string, { employee_id: string; email: string; name: string }>()
   const linkedByKey = new Map<string, { employee_id: string; email: string; name: string }>()
   for (const person of employees) {
-    const key = person.professional_name ? occupancyMergeKey(person.professional_name) : ''
-    if (!key || linkedByKey.has(key)) continue
-    linkedByKey.set(key, {
+    const link = {
       employee_id: person.id,
       email: person.email,
       name: person.name,
-    })
+    }
+    const avecId = person.avec_pro_id?.trim()
+    if (avecId && !linkedById.has(avecId)) linkedById.set(avecId, link)
+    const key = person.professional_name ? occupancyMergeKey(person.professional_name) : ''
+    if (!key || linkedByKey.has(key)) continue
+    linkedByKey.set(key, link)
   }
 
   const professionals = roster
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
     .map((pro) => {
-      const linked = linkedByKey.get(occupancyMergeKey(pro.name)) ?? null
+      const linked =
+        (pro.avec_pro_id?.trim() ? linkedById.get(pro.avec_pro_id.trim()) : undefined) ??
+        linkedByKey.get(occupancyMergeKey(pro.name)) ??
+        null
       return {
         id: pro.id,
         name: pro.name,
