@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { AppShell } from './_components/AppShell'
 import { getBrand } from '@/lib/brand'
+import { APPLE_SPLASH_SCREENS } from '@/lib/pwa/apple-splash'
+import { PWA_DESCRIPTION, PWA_NAME, PWA_THEME_COLOR } from '@/lib/pwa/constants'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -23,21 +25,33 @@ const brand = getBrand()
 
 export const metadata: Metadata = {
   title: `${brand.displayName} · Intranet`,
-  description: `Intranet ${brand.displayName}: pessoas, operação, financeiro e solicitações da unidade.`,
-  applicationName: brand.shortMonogram,
+  description: PWA_DESCRIPTION,
+  applicationName: PWA_NAME,
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: brand.shortMonogram,
+    title: PWA_NAME,
+    startupImage: APPLE_SPLASH_SCREENS,
   },
   formatDetection: { telephone: false },
+  other: {
+    'apple-mobile-web-app-capable': 'yes',
+  },
+  icons: {
+    apple: [
+      { url: '/icons/apple-touch-icon.png', sizes: '180x180' },
+      { url: '/icons/apple-touch-icon-167.png', sizes: '167x167' },
+      { url: '/icons/apple-touch-icon-152.png', sizes: '152x152' },
+      { url: '/icons/apple-touch-icon-120.png', sizes: '120x120' },
+    ],
+  },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#efeae2',
+  themeColor: PWA_THEME_COLOR,
 }
 
 export default function RootLayout({

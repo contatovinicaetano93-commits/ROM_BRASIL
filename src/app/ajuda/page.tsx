@@ -1,4 +1,5 @@
 import { IntranetPage } from '../_components/intranet/IntranetPage'
+import { PushOptIn } from '../_components/pwa/PushOptIn'
 
 export default function AjudaPage() {
   return (
@@ -12,7 +13,12 @@ export default function AjudaPage() {
         <li>Solicitações e aprovações: RomFlow.</li>
         <li>Jornal Rom: marketing, RH, gerentes e assessoria publicam em /jornal. Eventos e políticas continuam em Empresa.</li>
         <li>Acessos nominais: admin em Pessoas.</li>
+        <li>
+          Instalar o app: no Android use o aviso Instalar; no iPhone, Compartilhar → Adicionar à Tela de
+          Início.
+        </li>
       </ul>
+      <PushOptIn />
     </IntranetPage>
   )
 }
