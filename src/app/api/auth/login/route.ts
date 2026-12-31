@@ -13,8 +13,9 @@ import { useSecureCookies } from '@/lib/env'
 import { LoginRequestSchema } from '@/lib/schemas'
 import { checkLoginRateLimit } from '@/lib/rate-limiter'
 import { getPostHogClient } from '@/lib/posthog-server'
-import { findEmployeeByEmail } from '@/lib/employees'
+import { findEmployeeForLogin } from '@/lib/unit-login'
 import { verifyPassword } from '@/lib/intranet/password'
+import { deploymentPanelId } from '@/lib/unit-db'
 
 export async function POST(req: NextRequest) {
   if (!isAuthEnabled()) return ok({ auth: 'disabled', role: 'admin', can_view_revenue: true })
@@ -41,7 +42,8 @@ export async function POST(req: NextRequest) {
 
   if (pass) {
     try {
-      const employee = await findEmployeeByEmail(user)
+      const found = await findEmployeeForLogin(user)
+      const employee = found?.employee
       if (employee && employee.status === 'active') {
         const okPass = await verifyPassword(pass, employee.password_hash)
         if (okPass) {
@@ -51,6 +53,8 @@ export async function POST(req: NextRequest) {
             canPublish: employee.can_publish || employee.panel_role === 'admin' || employee.panel_role === 'mkt',
             modules: employee.modules,
             professionalName: employee.professional_name,
+            homeUnit: found.homeUnit,
+            flowRole: employee.flow_role,
           })
         }
       }
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest) {
     if (!hit) {
       return err('Usuário ou senha incorretos', 401)
     }
-    session = buildAuthSession(hit.user, hit.role)
+    session = buildAuthSession(hit.user, hit.role, { homeUnit: deploymentPanelId() })
   }
 
   // Analytics não pode atrasar nem quebrar login: sem token vira no-op, erro é
@@ -97,6 +101,7 @@ export async function POST(req: NextRequest) {
     canPublish: session.canPublish,
     modules: session.modules,
     professionalName: session.professionalName,
+    homeUnit: session.homeUnit,
   })
   for (const [k, v] of Object.entries(rate.responseHeaders)) res.headers.set(k, v)
   res.cookies.set(AUTH_COOKIE, await createV3SessionToken(session), {

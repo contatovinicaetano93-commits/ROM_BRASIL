@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { getIntranetSql } from '@/lib/db'
+import { getIntranetSql, type Sql } from '@/lib/db'
 import type { AuthRole } from '@/lib/auth'
 import type { FlowRole, RequestArea, User } from '@/lib/flow/types'
 import { defaultAreasForRole, parseAreas, parseRole } from '@/lib/flow/workflow'
@@ -62,8 +62,14 @@ function parsePanelRole(value: unknown): AuthRole {
 }
 
 export async function findEmployeeByEmail(email: string): Promise<EmployeeRecord | null> {
+  return findEmployeeByEmailWithSql(getIntranetSql(), email)
+}
+
+export async function findEmployeeByEmailWithSql(
+  sql: Sql,
+  email: string,
+): Promise<EmployeeRecord | null> {
   try {
-    const sql = getIntranetSql()
     const rows = (await sql`
       select e.*,
         coalesce((select array_agg(company_id) from intranet_employee_companies c where c.employee_id = e.id), '{}') as company_ids,
@@ -218,8 +224,15 @@ function isEmployeeId(id: string): boolean {
 
 export async function findEmployeeById(id: string): Promise<EmployeeRecord | null> {
   if (!isEmployeeId(id)) return null
+  return findEmployeeByIdWithSql(getIntranetSql(), id)
+}
+
+export async function findEmployeeByIdWithSql(
+  sql: Sql,
+  id: string,
+): Promise<EmployeeRecord | null> {
+  if (!isEmployeeId(id)) return null
   try {
-    const sql = getIntranetSql()
     const rows = (await sql`
       select e.*,
         coalesce((select array_agg(company_id) from intranet_employee_companies c where c.employee_id = e.id), '{}') as company_ids,

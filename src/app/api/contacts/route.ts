@@ -29,6 +29,7 @@ import {
 } from '@/lib/contact-service-filter'
 import { normalizeServiceFamilyKey } from '@/lib/salon/service-family'
 import { z } from 'zod'
+import { withUnitScope } from '@/lib/unit-context'
 
 // Contatos counts/list scan active client_services for urgency — prod 504'd at 25s.
 // 60s is under Fluid Pro room (≠ sync 800) and leaves headroom without masking slow queries.
@@ -66,6 +67,7 @@ export async function GET(req: NextRequest) {
     const auth = await requirePanelModule(req, 'contatos')
     if (!auth.ok) return err(auth.message, auth.status)
 
+    return await withUnitScope(req, auth.session, async () => {
     const { searchParams } = new URL(req.url)
     const pendingOnly = searchParams.get('pending') === 'true'
     const sort = searchParams.get('sort') ?? 'urgency'
@@ -401,6 +403,7 @@ export async function GET(req: NextRequest) {
         sync: syncPayload,
       },
     )
+    })
   } catch (e) {
     return handleError(e)
   }
@@ -411,6 +414,7 @@ export async function POST(req: NextRequest) {
     const auth = await requirePanelModule(req, 'contatos')
     if (!auth.ok) return err(auth.message, auth.status)
 
+    return await withUnitScope(req, auth.session, async () => {
     const body = await req.json()
     const payload = schema.parse(body)
 
@@ -448,6 +452,7 @@ export async function POST(req: NextRequest) {
     MemoryCache.deletePrefix('contacts:queue-counts:')
     MemoryCache.deletePrefix('contacts:novos:')
     return ok(contact, undefined, 201)
+    })
   } catch (e) {
     return handleError(e)
   }

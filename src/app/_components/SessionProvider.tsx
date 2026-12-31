@@ -16,6 +16,7 @@ export interface ClientSession {
   modules?: string[]
   /** Nome Avec — escopo de carteira do profissional; menu ops shells some para todos. */
   professionalName?: string | null
+  homeUnit?: 'brasil' | 'iguatemi' | null
   staff_login_configured?: boolean
 }
 

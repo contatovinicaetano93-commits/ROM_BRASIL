@@ -5,6 +5,7 @@ import { isProduction } from '@/lib/env'
 import { isDbPoolExhaustedError } from '@/lib/db'
 import { isDbStatementTimeoutError } from '@/lib/db-statement-timeout'
 import { isDbQuotaError, dbQuotaUserMessage } from '@/lib/avec/db-quota-errors'
+import { UnitAccessError } from '@/lib/unit-context'
 
 const logger = new Logger('API')
 
@@ -45,6 +46,9 @@ export function err(message: string, status = 400) {
 export function handleError(e: unknown) {
   if (e instanceof ZodError) {
     return err(e.issues.map((i) => i.message).join(', '), 422)
+  }
+  if (e instanceof UnitAccessError) {
+    return err(e.message, e.status)
   }
   if (isDbQuotaError(e)) {
     logger.error('DB quota blocked request', {

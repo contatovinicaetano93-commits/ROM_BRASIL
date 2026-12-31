@@ -10,6 +10,7 @@ import { getBrand } from '@/lib/brand'
 import { canSeeNavHref, parseGrantableModules } from '@/lib/intranet/modules'
 import { LogoutButton } from '../LogoutButton'
 import { IntranetBell } from './IntranetBell'
+import { UnitScopeSelector } from './UnitScopeSelector'
 
 const SEARCH_TARGETS = [
   { href: '/', label: 'Home' },
@@ -101,6 +102,7 @@ export function IntranetTopNav() {
             >
               <Search size={18} />
             </button>
+            <UnitScopeSelector />
             <IntranetBell />
             <div className="flex items-center gap-1.5 pl-0.5 sm:gap-2 sm:pl-1">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background">

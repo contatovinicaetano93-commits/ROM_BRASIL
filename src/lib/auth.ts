@@ -3,6 +3,9 @@ import { secretsEqual } from '@/lib/cron-auth'
 import { isProduction, isVercelDeploy } from '@/lib/env'
 import type { GrantableModuleKey } from '@/lib/intranet/modules'
 import { hasPanelModule, parseGrantableModules } from '@/lib/intranet/modules'
+import type { RomPanelId } from '@/lib/brand'
+import type { FlowRole } from '@/lib/flow/types'
+import { ROLES } from '@/lib/flow/workflow'
 
 export const AUTH_COOKIE = 'rom_session'
 const DEFAULT_ADMIN_USER = 'admin'
@@ -19,6 +22,10 @@ export interface AuthSession {
   modules: GrantableModuleKey[]
   /** Nome Avec vinculado — cargo Profissional / Meu faturamento. */
   professionalName: string | null
+  /** Unidade de origem do colaborador (modo unificado). Null = deploy atual. */
+  homeUnit: RomPanelId | null
+  /** Papel Rom Flow — RH/master no recorte de unidade. */
+  flowRole: FlowRole | null
 }
 
 export function canPublishContent(session: AuthSession | null | undefined) {
@@ -40,6 +47,11 @@ function sessionFromRole(user: string, role: AuthRole, extra?: Partial<AuthSessi
     canPublish: extra?.canPublish ?? (role === 'admin' || role === 'mkt'),
     modules: parseGrantableModules(extra?.modules ?? []),
     professionalName,
+    homeUnit: extra?.homeUnit === 'iguatemi' || extra?.homeUnit === 'brasil' ? extra.homeUnit : null,
+    flowRole:
+      extra?.flowRole && (ROLES as readonly string[]).includes(extra.flowRole)
+        ? extra.flowRole
+        : null,
   }
 }
 
@@ -226,6 +238,8 @@ type V3Claims = {
   m?: GrantableModuleKey[]
   /** professional_name Avec (opcional — cookies antigos sem pn). */
   pn?: string | null
+  hu?: RomPanelId | null
+  fr?: FlowRole | null
 }
 
 function utf8ToB64Url(value: string): string {
@@ -263,7 +277,10 @@ export function buildAuthSession(
   user: string,
   role: AuthRole,
   extra?: Partial<
-    Pick<AuthSession, 'displayName' | 'employeeId' | 'canPublish' | 'modules' | 'professionalName'>
+    Pick<
+      AuthSession,
+      'displayName' | 'employeeId' | 'canPublish' | 'modules' | 'professionalName' | 'homeUnit' | 'flowRole'
+    >
   >,
 ): AuthSession {
   return sessionFromRole(user, role, extra)
@@ -282,6 +299,8 @@ export async function createV3SessionToken(session: AuthSession, expiresAtMs?: n
     p: session.canPublish,
     m: session.modules,
     pn: session.professionalName,
+    hu: session.homeUnit,
+    fr: session.flowRole,
   }
   const payload = utf8ToB64Url(JSON.stringify(claims))
   const sig = await hmacHex(secret, `rom-session-v3:${exp}:${payload}`)
@@ -314,6 +333,8 @@ async function parseV3SessionToken(
         modules: parseGrantableModules(claims.m),
         professionalName:
           typeof claims.pn === 'string' && claims.pn.trim() ? claims.pn.trim() : null,
+        homeUnit: claims.hu === 'brasil' || claims.hu === 'iguatemi' ? claims.hu : null,
+        flowRole: claims.fr ?? null,
       }),
     }
   } catch {
