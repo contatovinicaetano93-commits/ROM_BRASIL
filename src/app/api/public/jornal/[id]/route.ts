@@ -22,10 +22,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       return NextResponse.json({ error: 'Matéria não encontrada' }, { status: 404, headers: CORS })
     }
     return NextResponse.json({ data: { article: toPublicJornalArticle(article) } }, { headers: CORS })
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Falha ao ler a matéria' },
-      { status: 500, headers: CORS },
-    )
+  } catch {
+    return NextResponse.json({ error: 'Falha ao ler a matéria' }, { status: 500, headers: CORS })
   }
 }

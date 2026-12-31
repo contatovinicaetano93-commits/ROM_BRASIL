@@ -23,7 +23,7 @@ export type JornalArticle = {
 
 function isMissingRelation(error: unknown): boolean {
   const msg = error instanceof Error ? error.message : String(error)
-  return /intranet_posts|does not exist|relation|DATABASE_URL não configurada/i.test(msg)
+  return /intranet_posts|editoria|visibility|does not exist|relation|DATABASE_URL não configurada/i.test(msg)
 }
 
 function isoOrNull(value: unknown): string | null {
@@ -97,7 +97,7 @@ export async function listJornalArticles(opts?: {
 
 export async function listPublicJornalArticles(editoria?: JornalEditoria): Promise<JornalArticle[]> {
   try {
-    await ready()
+    // Leitura pública: sem ensureIntranetSchema — DDL fica só em rota autenticada/cron.
     const sql = getIntranetSql()
     const rows = editoria
       ? ((await sql`
@@ -132,7 +132,7 @@ export async function getJornalArticle(
     return null
   }
   try {
-    await ready()
+    if (!opts?.publicOnly) await ready()
     const sql = getIntranetSql()
     const rows = (await sql`
       select * from intranet_posts
