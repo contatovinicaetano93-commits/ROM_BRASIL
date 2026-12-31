@@ -3,6 +3,7 @@
 const EXACT: Record<string, string> = {
   '/': 'Home',
   '/pessoas': 'Gestão de usuário',
+  '/jornal': 'Jornal Rom',
   '/empresa': 'Notícias e eventos',
   '/rh': 'RH',
   '/treinamentos': 'Treinamentos',
@@ -31,6 +32,7 @@ const EXACT: Record<string, string> = {
 const PREFIXES: Array<{ prefix: string; label: string }> = [
   { prefix: '/flow', label: 'Rom Flow' },
   { prefix: '/pessoas', label: 'Gestão de usuário' },
+  { prefix: '/jornal', label: 'Jornal Rom' },
   { prefix: '/empresa', label: 'Notícias e eventos' },
   { prefix: '/rh', label: 'RH' },
   { prefix: '/treinamentos', label: 'Treinamentos' },

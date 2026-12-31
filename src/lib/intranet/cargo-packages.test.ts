@@ -48,6 +48,11 @@ describe('cargo packages', () => {
     expect(mkt).not.toBeNull()
     if (!mkt) return
     expect(modulesForCargo(mkt)).toContain('ativacoes')
+    expect(gestor.can_publish).toBe(true)
+    expect(cargoPackageById('rh')?.can_publish).toBe(true)
+    expect(cargoPackageById('gestor_baru')?.can_publish).toBe(true)
+    expect(mkt.can_publish).toBe(true)
+    expect(cargoPackageById('profissional')?.can_publish).toBe(false)
   })
 
   it('ops financeiro ganha agenda e visão além do pacote financeiro', () => {

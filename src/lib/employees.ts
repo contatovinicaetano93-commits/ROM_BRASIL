@@ -346,11 +346,23 @@ export async function updateEmployeeModules(
   selected: readonly GrantableModuleKey[],
   professionalName?: string | null,
   avecProId?: string | null,
+  canPublish?: boolean,
 ): Promise<Omit<EmployeeRecord, 'password_hash'>> {
   const current = await findEmployeeById(userId)
   if (!current) throw new Error('Usuário não encontrado.')
   const extras = extrasBeyondRole(current.panel_role, parseGrantableModules(selected))
   await replaceEmployeeModules(userId, extras)
+  if (canPublish !== undefined) {
+    await ensureIntranetSchema()
+    const sql = getIntranetSql()
+    const nextPublish =
+      Boolean(canPublish) || current.panel_role === 'admin' || current.panel_role === 'mkt'
+    await sql`
+      update intranet_employees
+      set can_publish = ${nextPublish}, updated_at = now()
+      where id = ${userId}::uuid
+    `
+  }
   if (professionalName !== undefined || avecProId !== undefined) {
     await ensureIntranetSchema()
     const sql = getIntranetSql()

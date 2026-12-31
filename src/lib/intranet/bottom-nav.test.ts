@@ -89,7 +89,7 @@ describe('resolveBottomNav', () => {
 
   it('mkt: Notícias + Ativações + Contatos + Agenda', () => {
     const { dock } = resolveBottomNav('mkt', [])
-    expect(dock.map((item) => item.href)).toEqual(['/', '/empresa', '/ativacoes', '/contatos'])
+    expect(dock.map((item) => item.href)).toEqual(['/', '/jornal', '/ativacoes', '/contatos'])
   })
 
   it('sem role e sem openAuth: vazio', () => {

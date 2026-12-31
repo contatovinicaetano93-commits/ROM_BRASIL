@@ -85,14 +85,20 @@ export default function EmpresaPage() {
     <IntranetPage
       kicker="Cultura"
       title="Notícias e eventos"
-      subtitle="Notícias e eventos da unidade, mais o manual de políticas ROM Concept. Publicação pelo marketing."
+      subtitle="Eventos e o manual de políticas ROM Concept. As matérias do dia a dia ficam no Jornal Rom."
     >
       <section id="noticias" className="scroll-mt-24">
-        <SectionCard title="Notícias" badge={<span className="text-xs text-muted">{news.length}</span>}>
+        <SectionCard title="Jornal Rom" badge={<span className="text-xs text-muted">{news.length}</span>}>
+          <p className="mb-3 text-sm text-muted">
+            Comunicados, aniversários, campanhas e avisos.{' '}
+            <a href="/jornal" className="text-gold-strong hover:underline">
+              Abrir a edição
+            </a>
+          </p>
           <ul className="space-y-3">
-            {news.length === 0 && <li className="text-sm text-muted">O marketing ainda não publicou notícias.</li>}
+            {news.length === 0 && <li className="text-sm text-muted">Ainda não há matérias no Jornal Rom.</li>}
             {news.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} href={`/jornal/${post.id}`} />
             ))}
           </ul>
         </SectionCard>
@@ -125,8 +131,7 @@ export default function EmpresaPage() {
       {canPublish && (
         <SectionCard title="Publicar (MKT)">
           <form onSubmit={onSubmit} className="grid gap-3">
-            <select name="kind" className="rounded-xl border border-border bg-background px-3 py-2" defaultValue="news">
-              <option value="news">Notícia</option>
+            <select name="kind" className="rounded-xl border border-border bg-background px-3 py-2" defaultValue="event">
               <option value="event">Evento</option>
               <option value="banner">Banner</option>
               <option value="policy">Política</option>
@@ -153,12 +158,17 @@ export default function EmpresaPage() {
   )
 }
 
-function PostCard({ post }: { post: Post }) {
-  return (
-    <li className="rounded-xl border border-border bg-background px-4 py-3">
+function PostCard({ post, href }: { post: Post; href?: string }) {
+  const inner = (
+    <>
       <p className="text-[0.65rem] uppercase tracking-[0.2em] text-gold">{kindLabel(post.kind)}</p>
       <p className="mt-1 text-sm font-medium">{post.title}</p>
       <p className="text-sm text-muted">{post.excerpt || post.body.slice(0, 160)}</p>
+    </>
+  )
+  return (
+    <li className="rounded-xl border border-border bg-background px-4 py-3">
+      {href ? <a href={href}>{inner}</a> : inner}
     </li>
   )
 }

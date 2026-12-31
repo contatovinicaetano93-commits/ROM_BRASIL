@@ -1,6 +1,7 @@
 /** Rotas do shell da intranet (home clara + páginas-shell). */
 export const INTRANET_PAGE_PREFIXES = [
   '/pessoas',
+  '/jornal',
   '/empresa',
   '/rh',
   '/treinamentos',
@@ -26,7 +27,8 @@ export function isIntranetApiPath(pathname: string): boolean {
     pathname.startsWith('/api/intranet') ||
     pathname.startsWith('/api/flow') ||
     pathname.startsWith('/api/employees') ||
-    pathname.startsWith('/api/cms')
+    pathname.startsWith('/api/cms') ||
+    pathname.startsWith('/api/jornal')
   )
 }
 

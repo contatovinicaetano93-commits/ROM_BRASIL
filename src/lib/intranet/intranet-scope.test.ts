@@ -15,6 +15,8 @@ describe('intranet paths', () => {
     expect(isIntranetShellPath('/auditoria')).toBe(true)
     expect(isIntranetShellPath('/recepcao')).toBe(true)
     expect(isIntranetShellPath('/pos-venda')).toBe(true)
+    expect(isIntranetShellPath('/jornal')).toBe(true)
+    expect(isIntranetShellPath('/jornal/abc')).toBe(true)
   })
 
   it('hoje e financeiro continuam módulos operacionais no grant, não rotas da intranet', () => {
@@ -29,6 +31,7 @@ describe('intranet top bar', () => {
     expect(INTRANET_NAV.map((item) => item.label)).toEqual([
       'Home',
       'Gestão de usuário',
+      'Jornal Rom',
       'Notícias e eventos',
       'Rom Flow',
       'Resumo do dia',
@@ -47,6 +50,7 @@ describe('intranet top bar', () => {
     expect(INTRANET_NAV.map((item) => item.short)).toEqual([
       'Home',
       'Usuários',
+      'Jornal',
       'Notícias',
       'Rom Flow',
       'Dia',

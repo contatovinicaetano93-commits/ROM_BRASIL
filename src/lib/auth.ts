@@ -476,7 +476,7 @@ export async function requireDashboard(req: NextRequest) {
   return requirePanelModule(req, 'dashboard', 'Acesso restrito à visão analítica')
 }
 
-/** Publicação de notícias/eventos/banners — admin ou marketing. */
+/** Publicação do Jornal Rom e do CMS — admin, marketing ou flag can_publish. */
 export async function requirePublisher(req: NextRequest) {
   const auth = await requireSession(req)
   if (!auth.ok) return auth

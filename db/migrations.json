@@ -381,6 +381,14 @@
         "brasil",
         "iguatemi"
       ]
+    },
+    {
+      "id": "048_jornal_rom",
+      "file": "delta-jornal-rom.sql",
+      "panels": [
+        "brasil",
+        "iguatemi"
+      ]
     }
   ]
 }
