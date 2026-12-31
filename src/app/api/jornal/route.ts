@@ -56,16 +56,20 @@ export async function POST(req: NextRequest) {
       publish: published,
     })
     if (published) {
-      await notifyIntranet({
-        title: article.title,
-        body: article.excerpt || `Nova matéria · ${article.editoria}`,
-        href: `/jornal/${article.id}`,
-      })
-      await AuditLogger.log(auth.session.user, auth.session.role, 'PUBLISH', `jornal:${article.id}`, {
-        title: article.title,
-        editoria: article.editoria,
-        visibility: article.visibility,
-      })
+      try {
+        await notifyIntranet({
+          title: article.title,
+          body: article.excerpt || `Nova matéria · ${article.editoria}`,
+          href: `/jornal/${article.id}`,
+        })
+        await AuditLogger.log(auth.session.user, auth.session.role, 'PUBLISH', `jornal:${article.id}`, {
+          title: article.title,
+          editoria: article.editoria,
+          visibility: article.visibility,
+        })
+      } catch {
+        // A matéria já está gravada; falha de aviso/auditoria não pode virar erro de publicação.
+      }
     }
     return ok({ article }, undefined, 201)
   } catch (error) {

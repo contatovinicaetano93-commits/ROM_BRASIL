@@ -44,11 +44,19 @@ export default function JornalPage() {
     (!session.auth_enabled || Boolean(session.canPublish) || session.role === 'admin' || session.role === 'mkt')
 
   useEffect(() => {
+    const controller = new AbortController()
     const params = editoria === 'todas' ? '' : `?editoria=${editoria}`
-    fetch(`/api/jornal${params}`, { credentials: 'include', cache: 'no-store' })
+    fetch(`/api/jornal${params}`, { credentials: 'include', cache: 'no-store', signal: controller.signal })
       .then((r) => r.json())
-      .then((json) => setArticles(json.data?.articles ?? []))
-      .catch(() => setArticles([]))
+      .then((json) => {
+        if (!controller.signal.aborted) setArticles(json.data?.articles ?? [])
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        setArticles([])
+      })
+    return () => controller.abort()
   }, [editoria])
 
   const published = useMemo(() => articles.filter((item) => item.published_at), [articles])
@@ -94,7 +102,10 @@ export default function JornalPage() {
       setError(json.error ?? 'Falha ao publicar')
       return
     }
-    setArticles((prev) => [json.data.article, ...prev])
+    const created = json.data.article as Article
+    if (editoria === 'todas' || created.editoria === editoria) {
+      setArticles((prev) => [created, ...prev])
+    }
     setCoverUrl('')
     formEl.reset()
   }

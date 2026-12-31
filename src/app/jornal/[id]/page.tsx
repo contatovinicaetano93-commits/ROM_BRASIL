@@ -46,15 +46,27 @@ export default function JornalArticlePage() {
 
   useEffect(() => {
     if (!id) return
-    fetch(`/api/jornal/${id}`, { credentials: 'include', cache: 'no-store' })
+    const controller = new AbortController()
+    setArticle(null)
+    setWhatsapp('')
+    setInstagram(null)
+    setError(null)
+    fetch(`/api/jornal/${id}`, { credentials: 'include', cache: 'no-store', signal: controller.signal })
       .then(async (r) => {
         const json = await r.json()
         if (!r.ok) throw new Error(json.error ?? 'Matéria não encontrada')
+        if (controller.signal.aborted) return
         setArticle(json.data.article)
         setWhatsapp(json.data.whatsapp ?? '')
         setInstagram(json.data.instagram ?? null)
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Falha ao abrir a matéria'))
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        setArticle(null)
+        setError(err instanceof Error ? err.message : 'Falha ao abrir a matéria')
+      })
+    return () => controller.abort()
   }, [id])
 
   async function copy(label: string, text: string) {

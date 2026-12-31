@@ -209,8 +209,7 @@ export async function updateJornalArticle(
   const cover = input.cover_url !== undefined ? input.cover_url : current.cover_url
   const editoria = input.editoria ?? current.editoria
   const visibility = input.visibility ?? current.visibility
-  const publishedAt =
-    input.publish === false ? null : current.published_at ?? new Date().toISOString()
+  const publishedAt = nextJornalPublishedAt(current.published_at, input.publish)
   const rows = (await sql`
     update intranet_posts
     set title = ${title},
@@ -227,6 +226,17 @@ export async function updateJornalArticle(
   const updated = rows[0]
   if (!updated) throw new Error('Falha ao atualizar a matéria.')
   return mapArticle(updated)
+}
+
+/** PATCH sem `publish` preserva rascunho/publicado; só `true`/`false` altera. */
+export function nextJornalPublishedAt(
+  current: string | null,
+  publish: boolean | undefined,
+  nowIso = new Date().toISOString(),
+): string | null {
+  if (publish === true) return current ?? nowIso
+  if (publish === false) return null
+  return current
 }
 
 export function toPublicJornalArticle(article: JornalArticle) {

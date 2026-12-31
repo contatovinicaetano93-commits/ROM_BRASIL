@@ -26,6 +26,12 @@ export function canPublishContent(session: AuthSession | null | undefined) {
   return session.canPublish || session.role === 'admin' || session.role === 'mkt'
 }
 
+/** Eventos, banners e políticas continuam com marketing/admin — a flag do Jornal não abre o CMS. */
+export function canPublishCms(session: AuthSession | null | undefined) {
+  if (!session) return false
+  return session.role === 'admin' || session.role === 'mkt'
+}
+
 function sessionFromRole(user: string, role: AuthRole, extra?: Partial<AuthSession>): AuthSession {
   const professionalName =
     typeof extra?.professionalName === 'string' && extra.professionalName.trim()
@@ -476,12 +482,22 @@ export async function requireDashboard(req: NextRequest) {
   return requirePanelModule(req, 'dashboard', 'Acesso restrito à visão analítica')
 }
 
-/** Publicação do Jornal Rom e do CMS — admin, marketing ou flag can_publish. */
+/** Publicação do Jornal Rom — admin, marketing ou flag can_publish. */
 export async function requirePublisher(req: NextRequest) {
   const auth = await requireSession(req)
   if (!auth.ok) return auth
   if (!canPublishContent(auth.session)) {
     return { ok: false as const, status: 403 as const, message: 'Acesso restrito à publicação da intranet' }
+  }
+  return auth
+}
+
+/** Publicação de eventos/banners/políticas — só admin ou marketing. */
+export async function requireCmsPublisher(req: NextRequest) {
+  const auth = await requireSession(req)
+  if (!auth.ok) return auth
+  if (!canPublishCms(auth.session)) {
+    return { ok: false as const, status: 403 as const, message: 'Acesso restrito à publicação de eventos e políticas' }
   }
   return auth
 }

@@ -1,7 +1,8 @@
 -- Jornal Rom V1: editoria + visibilidade nas notícias da intranet.
--- Run twice: ADD COLUMN IF NOT EXISTS; drop/add the same checks; UPDATE só liga can_publish.
--- Wrong branch: só altera intranet_posts e a flag can_publish de RH (flow admin_rh).
--- Não apaga posts nem colaboradores.
+-- Run twice: ADD COLUMN IF NOT EXISTS; drop/add the same checks. Sem UPDATE de can_publish
+-- (ensureIntranetSchema reexecuta este arquivo; um UPDATE religaria a flag depois do admin revogar).
+-- Wrong branch: só altera intranet_posts. Não apaga posts nem pessoas.
+-- RH/gerentes novos ganham can_publish pelo pacote de cargo; quem já existe, o admin marca em Pessoas.
 
 alter table intranet_posts add column if not exists editoria text;
 alter table intranet_posts add column if not exists visibility text not null default 'interno';
@@ -29,9 +30,3 @@ alter table intranet_posts
 
 create index if not exists intranet_posts_jornal_idx
   on intranet_posts (kind, visibility, published_at desc);
-
--- RH já cadastrado passa a publicar o Jornal (admin/MKT já entram pelo papel).
-update intranet_employees
-set can_publish = true, updated_at = now()
-where flow_role = 'admin_rh'
-  and can_publish = false;
