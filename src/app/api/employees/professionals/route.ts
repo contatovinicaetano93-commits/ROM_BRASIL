@@ -7,7 +7,7 @@ import { listEmployees } from '@/lib/employees'
 
 /**
  * Roster de piso da unidade (cabelo/maquiagem) para vincular acesso na Gestão de usuário.
- * Marca quem já tem `professional_name` ligado a um colaborador.
+ * Marca quem já tem `avec_pro_id` (ou, sem id, `professional_name`) ligado a um colaborador.
  */
 export async function GET(_req: NextRequest) {
   const auth = await requireSession(_req)
@@ -25,7 +25,10 @@ export async function GET(_req: NextRequest) {
       name: person.name,
     }
     const avecId = person.avec_pro_id?.trim()
-    if (avecId && !linkedById.has(avecId)) linkedById.set(avecId, link)
+    if (avecId) {
+      if (!linkedById.has(avecId)) linkedById.set(avecId, link)
+      continue
+    }
     const key = person.professional_name ? occupancyMergeKey(person.professional_name) : ''
     if (!key || linkedByKey.has(key)) continue
     linkedByKey.set(key, link)
