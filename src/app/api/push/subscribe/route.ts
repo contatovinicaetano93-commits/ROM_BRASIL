@@ -2,8 +2,29 @@ import { NextRequest } from 'next/server'
 import { err, ok } from '@/lib/api-response'
 import { requireSession } from '@/lib/auth'
 import { isPushConfigured } from '@/lib/push/keys'
-import { PushStoreUnavailableError, deletePushSubscription, upsertPushSubscription } from '@/lib/push/store'
+import {
+  PushStoreUnavailableError,
+  deletePushSubscription,
+  hasPushSubscription,
+  upsertPushSubscription,
+} from '@/lib/push/store'
 import { isAllowedPushEndpoint, parsePushSubscription, pushUserKey } from '@/lib/push/subscription'
+
+export async function GET(req: NextRequest) {
+  const auth = await requireSession(req)
+  if (!auth.ok) return err(auth.message, auth.status)
+
+  const endpoint = req.nextUrl.searchParams.get('endpoint')?.trim() ?? ''
+  if (!isAllowedPushEndpoint(endpoint)) return err('Endpoint inválido', 400)
+
+  try {
+    const subscribed = await hasPushSubscription(endpoint, pushUserKey(auth.session))
+    return ok({ subscribed })
+  } catch (error) {
+    if (error instanceof PushStoreUnavailableError) return err(error.message, 503)
+    return err(error instanceof Error ? error.message : 'Falha ao ler a assinatura', 500)
+  }
+}
 
 export async function POST(req: NextRequest) {
   const auth = await requireSession(req)

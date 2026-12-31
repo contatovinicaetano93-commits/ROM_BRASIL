@@ -45,18 +45,12 @@ export function PushOptIn() {
       setSubscribed(false)
       return
     }
-    const save = await fetch('/api/push/subscribe', {
-      method: 'POST',
+    const status = await fetch(`/api/push/subscribe?endpoint=${encodeURIComponent(current.endpoint)}`, {
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(current.toJSON()),
+      cache: 'no-store',
     })
-    if (!save.ok) {
-      await current.unsubscribe().catch(() => {})
-      setSubscribed(false)
-      return
-    }
-    setSubscribed(true)
+    const statusJson = await status.json().catch(() => null)
+    setSubscribed(Boolean(status.ok && statusJson?.data?.subscribed))
   }, [])
 
   useEffect(() => {
@@ -76,6 +70,7 @@ export function PushOptIn() {
   async function subscribe() {
     setBusy(true)
     setMessage(null)
+    let created: PushSubscription | null = null
     try {
       const vapidRes = await fetch('/api/push/vapid', { credentials: 'include', cache: 'no-store' })
       const vapidJson = await vapidRes.json().catch(() => null)
@@ -90,7 +85,7 @@ export function PushOptIn() {
         return
       }
       const registration = await navigator.serviceWorker.ready
-      const sub = await registration.pushManager.subscribe({
+      created = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey),
       })
@@ -98,11 +93,12 @@ export function PushOptIn() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sub.toJSON()),
+        body: JSON.stringify(created.toJSON()),
       })
       const saveJson = await save.json().catch(() => null)
       if (!save.ok) {
-        await sub.unsubscribe().catch(() => {})
+        await created.unsubscribe().catch(() => {})
+        created = null
         setSubscribed(false)
         setMessage(saveJson?.error ?? 'Não foi possível guardar a assinatura.')
         return
@@ -110,6 +106,8 @@ export function PushOptIn() {
       setSubscribed(true)
       setMessage('Avisos ativados neste aparelho.')
     } catch (error) {
+      if (created) await created.unsubscribe().catch(() => {})
+      setSubscribed(false)
       setMessage(error instanceof Error ? error.message : 'Falha ao ativar os avisos.')
     } finally {
       setBusy(false)

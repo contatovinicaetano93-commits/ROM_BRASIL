@@ -70,6 +70,23 @@ export async function deletePushSubscriptionsForUser(userKey: string): Promise<v
   }
 }
 
+export async function hasPushSubscription(endpoint: string, userKey: string): Promise<boolean> {
+  await ensureIntranetSchema().catch(() => {})
+  const sql = getIntranetSql()
+  try {
+    const rows = (await sql`
+      select 1 as ok
+      from push_subscriptions
+      where endpoint = ${endpoint} and user_key = ${userKey}
+      limit 1
+    `) as { ok: number }[]
+    return (rows ?? []).length > 0
+  } catch (error) {
+    if (isMissingRelation(error)) throw new PushStoreUnavailableError()
+    throw error
+  }
+}
+
 export async function listPushSubscriptionsForUser(userKey: string): Promise<StoredPushSubscription[]> {
   await ensureIntranetSchema().catch(() => {})
   const sql = getIntranetSql()
