@@ -31,7 +31,9 @@ export async function GET(req: NextRequest) {
           next.role === session.role &&
           next.modules.join(',') === session.modules.join(',') &&
           next.canPublish === session.canPublish &&
-          next.professionalName === session.professionalName
+          next.professionalName === session.professionalName &&
+          next.flowRole === session.flowRole &&
+          next.homeUnit === session.homeUnit
         session = next
         const res = ok({
           auth_enabled: enabled,

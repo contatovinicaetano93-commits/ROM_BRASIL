@@ -16,6 +16,7 @@ import { getPostHogClient } from '@/lib/posthog-server'
 import { findEmployeeForLogin } from '@/lib/unit-login'
 import { verifyPassword } from '@/lib/intranet/password'
 import { deploymentPanelId } from '@/lib/unit-db'
+import { UNIT_SCOPE_COOKIE } from '@/lib/unit-context'
 
 export async function POST(req: NextRequest) {
   if (!isAuthEnabled()) return ok({ auth: 'disabled', role: 'admin', can_view_revenue: true })
@@ -110,6 +111,13 @@ export async function POST(req: NextRequest) {
     secure: useSecureCookies(),
     path: '/',
     maxAge: 60 * 60 * 24 * 30,
+  })
+  res.cookies.set(UNIT_SCOPE_COOKIE, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: useSecureCookies(),
+    path: '/',
+    maxAge: 0,
   })
   return res
 }

@@ -8,16 +8,8 @@ const UNIT_SALON_ENV: Record<RomPanelId, readonly string[]> = {
 }
 
 const UNIT_INTRANET_ENV: Record<RomPanelId, readonly string[]> = {
-  brasil: [
-    'UNIT_BRASIL_INTRANET_DATABASE_URL',
-    'INTRANET_BRASIL_DATABASE_URL',
-    ...UNIT_SALON_ENV.brasil,
-  ],
-  iguatemi: [
-    'UNIT_IGUATEMI_INTRANET_DATABASE_URL',
-    'INTRANET_IGUATEMI_DATABASE_URL',
-    ...UNIT_SALON_ENV.iguatemi,
-  ],
+  brasil: ['UNIT_BRASIL_INTRANET_DATABASE_URL', 'INTRANET_BRASIL_DATABASE_URL'],
+  iguatemi: ['UNIT_IGUATEMI_INTRANET_DATABASE_URL', 'INTRANET_IGUATEMI_DATABASE_URL'],
 }
 
 function firstEnv(names: readonly string[], env: EnvMap): string | null {
@@ -53,8 +45,10 @@ export function intranetDatabaseUrlForUnit(
   const fromAlias = firstEnv(UNIT_INTRANET_ENV[unit], env)
   if (fromAlias) return fromAlias
   if (unit === deploymentPanelId(env)) {
-    return env.INTRANET_DATABASE_URL?.trim() || env.DATABASE_URL?.trim() || null
+    const localIntranet = env.INTRANET_DATABASE_URL?.trim()
+    if (localIntranet) return localIntranet
   }
+  // Sem URL própria de intranet: o Neon da unidade costuma ser o mesmo do salão.
   return salonDatabaseUrlForUnit(unit, env)
 }
 

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { NextRequest } from 'next/server'
 import { buildAuthSession } from '@/lib/auth'
 import { resolveSqlDatabaseUrl } from '@/lib/db'
+import { intranetDatabaseUrlForUnit } from '@/lib/unit-db'
 import { runWithUnitAls } from '@/lib/unit-als'
 import { canSelectUnitScope, unitAccessTier } from '@/lib/unit-access'
 import {
@@ -144,6 +145,29 @@ describe('resolveUnitContext', () => {
     expect(() =>
       resolveUnitContext(req('http://local/api/schedule?unit=brasil'), manager),
     ).toThrow(UnitAccessError)
+  })
+})
+
+describe('intranetDatabaseUrlForUnit', () => {
+  it('prefere INTRANET_DATABASE_URL ao alias do salão na unidade local', () => {
+    expect(
+      intranetDatabaseUrlForUnit('brasil', {
+        ROM_PANEL: 'brasil',
+        UNIT_BRASIL_DATABASE_URL: 'postgres://salon-alias/db',
+        INTRANET_DATABASE_URL: 'postgres://intranet/db',
+        DATABASE_URL: 'postgres://salon/db',
+      }),
+    ).toBe('postgres://intranet/db')
+  })
+
+  it('usa alias de intranet da unidade quando existir', () => {
+    expect(
+      intranetDatabaseUrlForUnit('iguatemi', {
+        ROM_PANEL: 'brasil',
+        UNIT_IGUATEMI_INTRANET_DATABASE_URL: 'postgres://ig-intranet/db',
+        UNIT_IGUATEMI_DATABASE_URL: 'postgres://ig-salon/db',
+      }),
+    ).toBe('postgres://ig-intranet/db')
   })
 })
 

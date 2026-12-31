@@ -36,6 +36,8 @@ export function okCached<T>(
   const age = Math.max(0, Math.min(300, Math.floor(maxAgeSec)))
   return ok(data, meta, status, {
     'Cache-Control': `private, max-age=${age}, stale-while-revalidate=${age * 2}`,
+    // Unidade e sessão viajam em cookie; sem Vary o browser reusa a outra unidade.
+    Vary: 'Cookie',
   })
 }
 
