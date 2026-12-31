@@ -30,6 +30,7 @@ export function intranetAuditHref(resource: string): string | null {
     const id = resource.slice('flow:'.length)
     if (id && !id.startsWith('user:')) return `/flow/${id}`
   }
+  if (resource.startsWith('jornal:')) return '/jornal'
   if (resource.startsWith('cms:')) return '/empresa'
   return null
 }

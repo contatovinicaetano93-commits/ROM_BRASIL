@@ -10,7 +10,7 @@ export default function AjudaPage() {
       <ul className="list-disc space-y-2 rounded-2xl border border-border bg-card px-8 py-5 text-sm">
         <li>Operação do salão: módulo Frente de caixa (Hoje, Pipeline, Contatos).</li>
         <li>Solicitações e aprovações: RomFlow.</li>
-        <li>Notícias e eventos: marketing publica em Empresa.</li>
+        <li>Jornal Rom: marketing, RH, gerentes e assessoria publicam em /jornal. Eventos e políticas continuam em Empresa.</li>
         <li>Acessos nominais: admin em Pessoas.</li>
       </ul>
     </IntranetPage>

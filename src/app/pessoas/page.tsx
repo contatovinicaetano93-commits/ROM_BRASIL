@@ -31,6 +31,7 @@ type Employee = {
   status: string
   professional_name?: string | null
   avec_pro_id?: string | null
+  can_publish?: boolean
   modules?: GrantableModuleKey[]
   areaIds?: RequestArea[]
 }
@@ -126,6 +127,7 @@ export default function PessoasPage() {
   const [editModules, setEditModules] = useState<GrantableModuleKey[]>([])
   const [editProfessionalName, setEditProfessionalName] = useState('')
   const [editAvecProId, setEditAvecProId] = useState('')
+  const [editCanPublish, setEditCanPublish] = useState(false)
   const [selectedProId, setSelectedProId] = useState('')
   const [createName, setCreateName] = useState('')
   const [createProfessionalName, setCreateProfessionalName] = useState('')
@@ -303,6 +305,7 @@ export default function PessoasPage() {
           modules: editModules,
           professional_name: editProfessionalName.trim() || null,
           avec_pro_id: editAvecProId.trim() || null,
+          can_publish: editCanPublish,
         }),
       })
       const json = await res.json().catch(() => ({}))
@@ -397,6 +400,7 @@ export default function PessoasPage() {
                             setEditModules(extras)
                             setEditProfessionalName(person.professional_name ?? '')
                             setEditAvecProId(person.avec_pro_id ?? '')
+                            setEditCanPublish(Boolean(person.can_publish) || person.panel_role === 'admin' || person.panel_role === 'mkt')
                           }}
                         >
                           Ajustar
@@ -456,6 +460,15 @@ export default function PessoasPage() {
                           className="w-full rounded-xl border border-border bg-background px-3 py-2"
                         />
                       )}
+                    </label>
+                    <label className="mb-3 flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={editCanPublish}
+                        disabled={person.panel_role === 'admin' || person.panel_role === 'mkt'}
+                        onChange={(e) => setEditCanPublish(e.target.checked)}
+                      />
+                      Pode publicar no Jornal Rom
                     </label>
                     {person.panel_role !== 'admin' ? (
                       <ModuleChecks
@@ -529,7 +542,7 @@ export default function PessoasPage() {
               ) : (
                 <> · Sem áreas Flow</>
               )}
-              {pack.can_publish ? ' · Pode publicar MKT' : ''}
+              {pack.can_publish ? ' · Pode publicar no Jornal Rom' : ''}
             </p>
             <p className="mt-1 text-xs text-muted">
               Sistemas: {previewSystemLabels.length > 0 ? previewSystemLabels.join(' · ') : '—'}

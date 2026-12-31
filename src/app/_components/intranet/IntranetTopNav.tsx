@@ -14,6 +14,7 @@ import { IntranetBell } from './IntranetBell'
 const SEARCH_TARGETS = [
   { href: '/', label: 'Home' },
   { href: '/pessoas', label: 'Gestão de usuário' },
+  { href: '/jornal', label: 'Jornal Rom' },
   { href: '/empresa', label: 'Notícias e eventos' },
   { href: '/rh', label: 'RH e benefícios' },
   { href: '/flow', label: 'Rom Flow · solicitações' },

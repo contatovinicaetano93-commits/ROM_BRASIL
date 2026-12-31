@@ -2,6 +2,13 @@ import 'server-only'
 
 import { getIntranetSql } from '@/lib/db'
 import { parseIntranetPostKind, type IntranetPostKind } from '@/lib/cms-kinds'
+import {
+  parseJornalEditoria,
+  parseJornalVisibility,
+  type JornalEditoria,
+  type JornalVisibility,
+} from '@/lib/jornal/editorias'
+import { ensureIntranetSchema } from '@/lib/intranet/ensure-schema'
 
 export type { IntranetPostKind }
 
@@ -19,6 +26,8 @@ export type IntranetPost = {
   published_at: string | null
   author_name: string
   sort_order: number
+  editoria: JornalEditoria | null
+  visibility: JornalVisibility
 }
 
 function isMissingRelation(error: unknown): boolean {
@@ -41,11 +50,14 @@ function mapPost(row: Record<string, unknown>): IntranetPost {
     published_at: row.published_at ? String(row.published_at) : null,
     author_name: String(row.author_name ?? ''),
     sort_order: Number(row.sort_order) || 0,
+    editoria: row.editoria ? parseJornalEditoria(row.editoria) : null,
+    visibility: parseJornalVisibility(row.visibility),
   }
 }
 
 export async function listPublishedPosts(kind?: IntranetPostKind): Promise<IntranetPost[]> {
   try {
+    await ensureIntranetSchema().catch(() => {})
     const sql = getIntranetSql()
     const rows = kind
       ? ((await sql`
@@ -69,6 +81,7 @@ export async function listPublishedPosts(kind?: IntranetPostKind): Promise<Intra
 
 export async function listAllPosts(): Promise<IntranetPost[]> {
   try {
+    await ensureIntranetSchema().catch(() => {})
     const sql = getIntranetSql()
     const rows = (await sql`
       select * from intranet_posts
@@ -95,13 +108,18 @@ export async function createPost(input: {
   publish?: boolean
   author_name: string
   author_id?: string | null
+  editoria?: JornalEditoria | null
+  visibility?: JornalVisibility
 }): Promise<IntranetPost> {
+  await ensureIntranetSchema().catch(() => {})
   const sql = getIntranetSql()
   const publishedAt = input.publish === false ? null : new Date().toISOString()
+  const editoria = input.kind === 'news' ? (input.editoria ?? 'comunicados') : (input.editoria ?? null)
+  const visibility = parseJornalVisibility(input.visibility)
   const rows = (await sql`
     insert into intranet_posts (
       kind, title, body, excerpt, image_url, href, location, starts_at, ends_at,
-      published_at, author_name, author_id
+      published_at, author_name, author_id, editoria, visibility
     ) values (
       ${input.kind},
       ${input.title.trim()},
@@ -114,7 +132,9 @@ export async function createPost(input: {
       ${input.ends_at ?? null},
       ${publishedAt},
       ${input.author_name},
-      ${input.author_id ?? null}
+      ${input.author_id ?? null},
+      ${editoria},
+      ${visibility}
     )
     returning *
   `) as Record<string, unknown>[]

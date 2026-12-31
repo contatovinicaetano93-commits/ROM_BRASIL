@@ -19,7 +19,7 @@ const ROLE_DOCK_PRIORITY: Record<AuthRole, readonly string[]> = {
   financeiro: ['/', '/resumo-do-dia', '/financeiro', '/dashboard', '/relatorios', '/estoque', '/flow'],
   estoque: ['/', '/estoque', '/flow', '/financeiro'],
   staff: ['/', '/resumo-do-dia', '/contatos', '/pipeline', '/flow', '/meu-faturamento'],
-  mkt: ['/', '/empresa', '/ativacoes', '/contatos', '/pipeline', '/flow'],
+  mkt: ['/', '/jornal', '/ativacoes', '/contatos', '/pipeline', '/flow'],
 }
 
 const DOCK_LABELS: Record<string, string> = {
@@ -38,6 +38,7 @@ const DOCK_LABELS: Record<string, string> = {
   '/folha': 'Folha',
   '/dashboard': 'Visão',
   '/relatorios': 'Relatórios',
+  '/jornal': 'Jornal',
   '/empresa': 'Notícias',
   '/meu-faturamento': 'Faturamento',
   '/recepcao': 'Balcão',
@@ -56,6 +57,7 @@ const MORE_CATALOG: readonly BottomMoreItem[] = [
   { href: '/meu-faturamento', label: 'Meu faturamento' },
   { href: '/flow', label: 'Rom Flow · tarefas' },
   { href: '/pessoas', label: 'Gestão de usuário' },
+  { href: '/jornal', label: 'Jornal Rom' },
   { href: '/empresa', label: 'Notícias e eventos' },
   { href: '/rh', label: 'RH' },
   { href: '/treinamentos', label: 'Treinamentos' },

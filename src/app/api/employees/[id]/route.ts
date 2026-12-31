@@ -29,6 +29,7 @@ export async function PATCH(
         : typeof body.avec_pro_id === 'string'
           ? body.avec_pro_id
           : null,
+      typeof body.can_publish === 'boolean' ? body.can_publish : undefined,
     )
     return ok({ employee })
   } catch (error) {

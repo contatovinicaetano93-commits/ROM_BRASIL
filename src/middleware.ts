@@ -5,7 +5,7 @@ import { isCronAuthorized } from '@/lib/cron-auth'
 import { isVercelDeploy } from '@/lib/env'
 import { canAccessProtectedPath } from '@/lib/intranet/access'
 
-const PUBLIC_API_PREFIXES = ['/api/auth', '/api/health', '/api/webhooks']
+const PUBLIC_API_PREFIXES = ['/api/auth', '/api/health', '/api/webhooks', '/api/public']
 
 function isPublicApi(pathname: string) {
   return PUBLIC_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
@@ -43,6 +43,8 @@ function isProtectedPage(pathname: string) {
     pathname.startsWith('/observability/') ||
     pathname === '/pessoas' ||
     pathname.startsWith('/pessoas/') ||
+    pathname === '/jornal' ||
+    pathname.startsWith('/jornal/') ||
     pathname === '/empresa' ||
     pathname.startsWith('/empresa/') ||
     pathname === '/rh' ||
@@ -170,6 +172,8 @@ export const config = {
     '/observability/:path*',
     '/pessoas',
     '/pessoas/:path*',
+    '/jornal',
+    '/jornal/:path*',
     '/empresa',
     '/empresa/:path*',
     '/rh',

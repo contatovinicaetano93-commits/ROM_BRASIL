@@ -118,14 +118,21 @@ export function IntranetHome() {
           </article>
 
           <article className="animate-rise rounded-2xl border border-border bg-card p-5 lg:col-span-5" style={{ animationDelay: '80ms' }}>
-            <h2 className="mb-3 text-sm font-semibold">Notícias em destaque</h2>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Jornal Rom</h2>
+              <Link href="/jornal" className="text-xs text-gold-strong hover:underline">
+                Ver edição
+              </Link>
+            </div>
             {news.length === 0 ? (
-              <p className="text-sm text-muted">O marketing ainda não publicou notícias.</p>
+              <p className="text-sm text-muted">Ainda não há matérias no Jornal Rom.</p>
             ) : (
               <ul className="space-y-3">
                 {news.map((item) => (
                   <li key={item.id} className="text-sm">
-                    <p className="font-medium">{item.title}</p>
+                    <Link href={`/jornal/${item.id}`} className="font-medium hover:underline">
+                      {item.title}
+                    </Link>
                     <p className="text-muted">{item.excerpt || item.body.slice(0, 120)}</p>
                   </li>
                 ))}
