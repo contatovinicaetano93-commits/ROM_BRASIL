@@ -7,6 +7,7 @@ import {
   filterByProfessionalName,
   resolveSessionProfessionalScope,
 } from '@/lib/intranet/professional-scope'
+import { withUnitScope } from '@/lib/unit-context'
 
 // GET /api/schedule — próximos agendamentos (lembrete visual no painel).
 export async function GET(req: NextRequest) {
@@ -14,12 +15,14 @@ export async function GET(req: NextRequest) {
     const auth = await requirePanelModule(req, 'contatos')
     if (!auth.ok) return err(auth.message, auth.status)
 
-    const proScope = await resolveSessionProfessionalScope(auth.session)
-    let items = [...(await listUpcomingSchedules(7, 50))].sort(compareScheduleByTimeThenName)
-    if (proScope) {
-      items = filterByProfessionalName(items, proScope)
-    }
-    return ok(items)
+    return await withUnitScope(req, auth.session, async () => {
+      const proScope = await resolveSessionProfessionalScope(auth.session)
+      let items = [...(await listUpcomingSchedules(7, 50))].sort(compareScheduleByTimeThenName)
+      if (proScope) {
+        items = filterByProfessionalName(items, proScope)
+      }
+      return ok(items)
+    })
   } catch (e) {
     return handleError(e)
   }

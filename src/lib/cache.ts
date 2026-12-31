@@ -1,3 +1,5 @@
+import { unitScopedCacheKey } from '@/lib/unit-als'
+
 export interface CacheEntry<T> {
   value: T
   expiresAt: number
@@ -38,7 +40,12 @@ export class MemoryCache {
 
   static deletePrefix(prefix: string): void {
     for (const key of [...this.cache.keys()]) {
-      if (key.startsWith(prefix)) this.cache.delete(key)
+      if (key.startsWith(prefix)) {
+        this.cache.delete(key)
+        continue
+      }
+      const scoped = key.match(/^u=(?:brasil|iguatemi):(.*)$/)
+      if (scoped?.[1]?.startsWith(prefix)) this.cache.delete(key)
     }
   }
 
@@ -57,12 +64,13 @@ export async function cachedFetch<T>(
   ttlSeconds: number = 300,
   opts?: { shouldCache?: (value: T) => boolean },
 ): Promise<T> {
-  const cached = MemoryCache.get<T>(key)
+  const scoped = unitScopedCacheKey(key)
+  const cached = MemoryCache.get<T>(scoped)
   if (cached) return cached
 
   const value = await fn()
   if (!opts?.shouldCache || opts.shouldCache(value)) {
-    MemoryCache.set(key, value, ttlSeconds)
+    MemoryCache.set(scoped, value, ttlSeconds)
   }
   return value
 }

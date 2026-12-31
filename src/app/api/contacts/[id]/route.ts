@@ -18,6 +18,7 @@ import {
   contactBelongsToProfessional,
   resolveSessionProfessionalScope,
 } from '@/lib/intranet/professional-scope'
+import { withUnitScope } from '@/lib/unit-context'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -52,6 +53,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
     const auth = await requirePanelModule(req, 'contatos')
     if (!auth.ok) return err(auth.message, auth.status)
 
+    return await withUnitScope(req, auth.session, async () => {
     const { id } = await ctx.params
     let contact = await getContactById(id)
     if (!contact) return err('Contato não encontrado', 404)
@@ -129,6 +131,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
       service_visits_has_more: service_visit_stats.service_count > service_visits.length,
       can_view_revenue: canViewRevenue,
     })
+    })
   } catch (e) {
     return handleError(e)
   }
@@ -149,6 +152,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     const auth = await requirePanelModule(req, 'contatos')
     if (!auth.ok) return err(auth.message, auth.status)
 
+    return await withUnitScope(req, auth.session, async () => {
     const { id } = await ctx.params
     const body = patchSchema.parse(await req.json())
 
@@ -200,6 +204,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       preferred_manicurist: updated.preferred_manicurist?.trim() || null,
       preferred_hairstylist: updated.preferred_hairstylist?.trim() || null,
       auto_completed_services: autoDone,
+    })
     })
   } catch (e) {
     return handleError(e)

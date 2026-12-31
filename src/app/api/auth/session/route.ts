@@ -9,14 +9,14 @@ import {
   isStaffAuthConfigured,
 } from '@/lib/auth'
 import { useSecureCookies } from '@/lib/env'
-import { findEmployeeById } from '@/lib/employees'
+import { findEmployeeForSession } from '@/lib/unit-login'
 
 export async function GET(req: NextRequest) {
   const enabled = isAuthEnabled()
   let session = enabled ? await getSession(req) : null
   if (session?.employeeId) {
     try {
-      const employee = await findEmployeeById(session.employeeId)
+      const employee = await findEmployeeForSession(session.employeeId, session.homeUnit)
       if (employee && employee.status === 'active') {
         const next = buildAuthSession(employee.email, employee.panel_role, {
           displayName: employee.name,
@@ -24,12 +24,16 @@ export async function GET(req: NextRequest) {
           canPublish: employee.can_publish || employee.panel_role === 'admin' || employee.panel_role === 'mkt',
           modules: employee.modules,
           professionalName: employee.professional_name,
+          homeUnit: session.homeUnit,
+          flowRole: employee.flow_role,
         })
         const same =
           next.role === session.role &&
           next.modules.join(',') === session.modules.join(',') &&
           next.canPublish === session.canPublish &&
-          next.professionalName === session.professionalName
+          next.professionalName === session.professionalName &&
+          next.flowRole === session.flowRole &&
+          next.homeUnit === session.homeUnit
         session = next
         const res = ok({
           auth_enabled: enabled,
@@ -42,6 +46,7 @@ export async function GET(req: NextRequest) {
           canPublish: session.canPublish,
           modules: session.modules,
           professionalName: session.professionalName,
+          homeUnit: session.homeUnit,
           staff_login_configured: isStaffAuthConfigured(),
         })
         if (!same) {
@@ -70,6 +75,7 @@ export async function GET(req: NextRequest) {
     canPublish: session?.canPublish ?? false,
     modules: session?.modules ?? [],
     professionalName: session?.professionalName ?? null,
+    homeUnit: session?.homeUnit ?? null,
     staff_login_configured: isStaffAuthConfigured(),
   })
 }

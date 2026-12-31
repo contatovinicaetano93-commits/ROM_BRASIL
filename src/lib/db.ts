@@ -1,5 +1,8 @@
 import 'server-only'
 import postgres, { type Sql as PostgresSql } from 'postgres'
+import { peekActiveDataUnit, peekUnitAls } from '@/lib/unit-als'
+import { intranetDatabaseUrlForUnit, salonDatabaseUrlForUnit } from '@/lib/unit-db'
+import { isUnifiedUnitsEnabled } from '@/lib/unit-mode'
 
 // Prefer IPv4 (Supabase direct host is often IPv6-only; pooler is IPv4).
 try {
@@ -108,10 +111,19 @@ function wrap(sql: PostgresSql): Sql {
  * Cliente Postgres (Supabase pooler) — só em route handlers (server-side).
  * DATABASE_URL: Session pooler (5432) é reescrito para Transaction (6543) quando Supabase.
  */
-export function getSql(databaseUrl?: string): Sql {
-  const url = (databaseUrl ?? process.env.DATABASE_URL)?.trim()
+export function resolveSqlDatabaseUrl(databaseUrl?: string): string {
+  if (databaseUrl?.trim()) return databaseUrl.trim()
+  const unit = isUnifiedUnitsEnabled() ? peekActiveDataUnit() : null
+  if (isUnifiedUnitsEnabled() && peekUnitAls() && !unit) {
+    throw new Error('Leitura consolidada exige consulta explícita por unidade')
+  }
+  const url = (unit ? salonDatabaseUrlForUnit(unit) : process.env.DATABASE_URL)?.trim()
   if (!url) throw new Error('DATABASE_URL não configurada')
-  return wrap(getClient(url))
+  return url
+}
+
+export function getSql(databaseUrl?: string): Sql {
+  return wrap(getClient(resolveSqlDatabaseUrl(databaseUrl)))
 }
 
 /** Cliente para URL explícita (ex.: banco da unidade irmã em Ativações). */
@@ -135,7 +147,12 @@ export function peekIntranetDatabaseUrl(env: IntranetDbEnv = process.env as Intr
 }
 
 export function getIntranetSql(databaseUrl?: string): Sql {
-  const url = (databaseUrl ?? peekIntranetDatabaseUrl())?.trim()
+  if (databaseUrl?.trim()) return wrap(getClient(databaseUrl.trim()))
+  const unit = isUnifiedUnitsEnabled() ? peekActiveDataUnit() : null
+  if (isUnifiedUnitsEnabled() && peekUnitAls() && !unit) {
+    throw new Error('Leitura consolidada exige consulta explícita por unidade')
+  }
+  const url = (unit ? intranetDatabaseUrlForUnit(unit) : peekIntranetDatabaseUrl())?.trim()
   if (!url) throw new Error('DATABASE_URL não configurada')
   return wrap(getClient(url))
 }

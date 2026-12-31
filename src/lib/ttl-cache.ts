@@ -3,6 +3,8 @@
  * Bom para KPIs/listagens estáveis por 30–120s sem Redis.
  */
 
+import { unitScopedCacheKey } from '@/lib/unit-als'
+
 interface Entry<T> {
   value: T
   expiresAt: number
@@ -30,10 +32,11 @@ export async function ttlGetOrSet<T>(
   ttlMs: number,
   compute: () => Promise<T>,
 ): Promise<T> {
-  const cached = ttlGet<T>(key)
+  const scoped = unitScopedCacheKey(key)
+  const cached = ttlGet<T>(scoped)
   if (cached !== undefined) return cached
   const value = await compute()
-  return ttlSet(key, value, ttlMs)
+  return ttlSet(scoped, value, ttlMs)
 }
 
 export function ttlDelete(prefixOrKey: string) {
