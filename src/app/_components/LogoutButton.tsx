@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import posthog from 'posthog-js'
+import { unsubscribeCurrentPush } from '@/lib/pwa/push-client'
 
 type Props = {
   className?: string
@@ -18,6 +19,7 @@ export function LogoutButton({ className = 'inline-flex', label = 'Sair', compac
   async function logout() {
     setLoading(true)
     try {
+      await unsubscribeCurrentPush()
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
       posthog.capture('user_logged_out')
       posthog.reset()

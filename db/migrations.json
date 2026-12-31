@@ -389,6 +389,14 @@
         "brasil",
         "iguatemi"
       ]
+    },
+    {
+      "id": "049_push_subscriptions",
+      "file": "delta-push-subscriptions.sql",
+      "panels": [
+        "brasil",
+        "iguatemi"
+      ]
     }
   ]
 }

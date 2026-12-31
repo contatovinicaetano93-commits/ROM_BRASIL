@@ -28,7 +28,8 @@ export function isIntranetApiPath(pathname: string): boolean {
     pathname.startsWith('/api/flow') ||
     pathname.startsWith('/api/employees') ||
     pathname.startsWith('/api/cms') ||
-    pathname.startsWith('/api/jornal')
+    pathname.startsWith('/api/jornal') ||
+    pathname.startsWith('/api/push')
   )
 }
 

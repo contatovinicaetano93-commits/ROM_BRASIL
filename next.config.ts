@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   experimental: {
     useTypeScriptCli: false,
   },
-  serverExternalPackages: ['imapflow', 'mailparser', 'pdf-parse'],
+  serverExternalPackages: ['imapflow', 'mailparser', 'pdf-parse', 'web-push'],
   // Garante db/*.sql + migrations.json no bundle serverless (Vercel).
   outputFileTracingIncludes: {
     '/*': ['./db/**/*'],
@@ -30,6 +30,18 @@ const nextConfig: NextConfig = {
     ]
   },
   skipTrailingSlashRedirect: true,
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+    ]
+  },
 }
 
 export default withSentryConfig(nextConfig, {

@@ -94,6 +94,10 @@ describe('canAccessProtectedPath', () => {
     expect(canAccessProtectedPath('/auditoria', 'staff', ['dashboard'])).toBe(false)
     expect(canAccessProtectedPath('/api/intranet/audit', 'financeiro', [])).toBe(false)
     expect(canAccessProtectedPath('/api/intranet/notifications', 'staff', [])).toBe(true)
+    expect(canAccessProtectedPath('/api/push/vapid', 'staff', [])).toBe(true)
+    expect(canAccessProtectedPath('/api/push/subscribe', 'financeiro', [])).toBe(true)
+    expect(canAccessProtectedPath('/api/push/test', 'estoque', [])).toBe(true)
+    expect(canAccessProtectedPath('/api/push/vapid', 'mkt', [])).toBe(true)
   })
 
   it('pessoas fica só no admin; staff segue no Flow/Ajuda/Sistemas', () => {
