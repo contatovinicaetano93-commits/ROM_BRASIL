@@ -398,6 +398,20 @@ export default function AdminPage() {
       )}
 
       <Link
+        href="/admin/avec-pro-links"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-gold/5 px-5 py-4 transition-colors hover:bg-gold/10"
+      >
+        <div>
+          <p className="text-[0.65rem] uppercase tracking-[0.2em] text-gold">Vínculos Avec</p>
+          <p className="mt-1 font-semibold">Profissionais com carteira ambígua</p>
+          <p className="mt-0.5 text-xs text-muted">
+            Só leitura: homônimos, id faltando, nome e avec_pro_id divergentes
+          </p>
+        </div>
+        <ChevronRight size={20} className="shrink-0 text-gold" />
+      </Link>
+
+      <Link
         href="/admin/relatorio-diretoria"
         className="flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-gold/5 px-5 py-4 transition-colors hover:bg-gold/10"
       >
