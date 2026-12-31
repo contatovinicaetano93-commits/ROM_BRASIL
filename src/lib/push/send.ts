@@ -3,6 +3,7 @@ import 'server-only'
 import { sendNotification, setVapidDetails } from 'web-push'
 import { readVapidConfig } from '@/lib/push/keys'
 import { deletePushSubscription, listPushSubscriptionsForUser } from '@/lib/push/store'
+import { isAllowedPushEndpoint } from '@/lib/push/subscription'
 
 export type PushPayload = {
   title: string
@@ -14,6 +15,7 @@ export type SendPushResult = {
   attempted: number
   sent: number
   removed: number
+  failed: number
   skipped: boolean
 }
 
@@ -33,7 +35,7 @@ function isGone(error: unknown): boolean {
 /** Envia um aviso para todos os aparelhos inscritos daquele usuário. */
 export async function sendPushToUser(userKey: string, payload: PushPayload): Promise<SendPushResult> {
   if (!configureWebPush()) {
-    return { attempted: 0, sent: 0, removed: 0, skipped: true }
+    return { attempted: 0, sent: 0, removed: 0, failed: 0, skipped: true }
   }
 
   const subscriptions = await listPushSubscriptionsForUser(userKey)
@@ -46,7 +48,13 @@ export async function sendPushToUser(userKey: string, payload: PushPayload): Pro
 
   let sent = 0
   let removed = 0
+  let failed = 0
   for (const sub of subscriptions) {
+    if (!isAllowedPushEndpoint(sub.endpoint)) {
+      await deletePushSubscription(sub.endpoint)
+      removed += 1
+      continue
+    }
     try {
       await sendNotification(
         {
@@ -62,9 +70,9 @@ export async function sendPushToUser(userKey: string, payload: PushPayload): Pro
         removed += 1
         continue
       }
-      throw error
+      failed += 1
     }
   }
 
-  return { attempted: subscriptions.length, sent, removed, skipped: false }
+  return { attempted: subscriptions.length, sent, removed, failed, skipped: false }
 }

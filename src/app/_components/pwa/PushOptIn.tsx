@@ -41,7 +41,22 @@ export function PushOptIn() {
 
     const registration = await navigator.serviceWorker.getRegistration('/')
     const current = registration ? await registration.pushManager.getSubscription() : null
-    setSubscribed(Boolean(current))
+    if (!current) {
+      setSubscribed(false)
+      return
+    }
+    const save = await fetch('/api/push/subscribe', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(current.toJSON()),
+    })
+    if (!save.ok) {
+      await current.unsubscribe().catch(() => {})
+      setSubscribed(false)
+      return
+    }
+    setSubscribed(true)
   }, [])
 
   useEffect(() => {
@@ -87,6 +102,8 @@ export function PushOptIn() {
       })
       const saveJson = await save.json().catch(() => null)
       if (!save.ok) {
+        await sub.unsubscribe().catch(() => {})
+        setSubscribed(false)
         setMessage(saveJson?.error ?? 'Não foi possível guardar a assinatura.')
         return
       }

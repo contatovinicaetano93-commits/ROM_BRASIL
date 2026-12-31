@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { getIntranetSql } from '@/lib/db'
+import { ensureIntranetSchema } from '@/lib/intranet/ensure-schema'
 import type { PushSubscriptionInput } from '@/lib/push/subscription'
 
 export type StoredPushSubscription = PushSubscriptionInput & {
@@ -24,6 +25,7 @@ export async function upsertPushSubscription(
   sub: PushSubscriptionInput,
   userAgent?: string | null,
 ): Promise<void> {
+  await ensureIntranetSchema().catch(() => {})
   const sql = getIntranetSql()
   try {
     await sql`
@@ -43,6 +45,7 @@ export async function upsertPushSubscription(
 }
 
 export async function deletePushSubscription(endpoint: string, userKey?: string): Promise<void> {
+  await ensureIntranetSchema().catch(() => {})
   const sql = getIntranetSql()
   try {
     if (userKey) {
@@ -57,6 +60,7 @@ export async function deletePushSubscription(endpoint: string, userKey?: string)
 }
 
 export async function deletePushSubscriptionsForUser(userKey: string): Promise<void> {
+  await ensureIntranetSchema().catch(() => {})
   const sql = getIntranetSql()
   try {
     await sql`delete from push_subscriptions where user_key = ${userKey}`
@@ -67,6 +71,7 @@ export async function deletePushSubscriptionsForUser(userKey: string): Promise<v
 }
 
 export async function listPushSubscriptionsForUser(userKey: string): Promise<StoredPushSubscription[]> {
+  await ensureIntranetSchema().catch(() => {})
   const sql = getIntranetSql()
   try {
     const rows = (await sql`

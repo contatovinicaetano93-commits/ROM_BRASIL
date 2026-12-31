@@ -3,7 +3,7 @@ import { err, ok } from '@/lib/api-response'
 import { requireSession } from '@/lib/auth'
 import { isPushConfigured } from '@/lib/push/keys'
 import { PushStoreUnavailableError, deletePushSubscription, upsertPushSubscription } from '@/lib/push/store'
-import { parsePushSubscription, pushUserKey } from '@/lib/push/subscription'
+import { isAllowedPushEndpoint, parsePushSubscription, pushUserKey } from '@/lib/push/subscription'
 
 export async function POST(req: NextRequest) {
   const auth = await requireSession(req)
@@ -29,7 +29,7 @@ export async function DELETE(req: NextRequest) {
 
   const body = await req.json().catch(() => null)
   const endpoint = body && typeof body === 'object' && typeof body.endpoint === 'string' ? body.endpoint.trim() : ''
-  if (!endpoint.startsWith('https://')) return err('Endpoint inválido', 400)
+  if (!isAllowedPushEndpoint(endpoint)) return err('Endpoint inválido', 400)
 
   try {
     await deletePushSubscription(endpoint, pushUserKey(auth.session))

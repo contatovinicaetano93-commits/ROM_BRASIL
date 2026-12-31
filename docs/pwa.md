@@ -10,7 +10,7 @@ Login continua no cookie `rom_session` (`SameSite=Lax`, `Secure` em HTTPS, `path
 
 ## Push (V1)
 
-- Tabela `push_subscriptions` (migration `049_push_subscriptions`).
+- Tabela `push_subscriptions` (migration `049_push_subscriptions` e `ensureIntranetSchema`, para o banco da intranet).
 - Inscrição em `/ajuda`, só depois do login e de um toque explícito.
 - Helper de servidor: `sendPushToUser(userKey, payload)` em `src/lib/push/send.ts`.
 - Sem chaves VAPID o fluxo fica desligado (a UI explica).

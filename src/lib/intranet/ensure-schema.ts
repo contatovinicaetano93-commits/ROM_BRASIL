@@ -18,6 +18,7 @@ const INTRANET_SQL_FILES = [
   'delta-intranet-policy.sql',
   'delta-curriculos.sql',
   'delta-jornal-rom.sql',
+  'delta-push-subscriptions.sql',
 ] as const
 
 let schemaOnce: Promise<void> | null = null

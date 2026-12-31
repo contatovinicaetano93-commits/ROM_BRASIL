@@ -14,10 +14,32 @@ describe('parsePushSubscription', () => {
     })
   })
 
-  it('rejeita endpoint http e payload incompleto', () => {
+  it('rejeita endpoint http, host arbitrário e payload incompleto', () => {
     expect(parsePushSubscription({ endpoint: 'http://example.com', keys: { p256dh: 'a', auth: 'b' } })).toBeNull()
-    expect(parsePushSubscription({ endpoint: 'https://example.com' })).toBeNull()
+    expect(parsePushSubscription({ endpoint: 'https://example.com', keys: { p256dh: 'a', auth: 'b' } })).toBeNull()
+    expect(
+      parsePushSubscription({
+        endpoint: 'https://evil.example/steal',
+        keys: { p256dh: 'a', auth: 'b' },
+      }),
+    ).toBeNull()
+    expect(parsePushSubscription({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc' })).toBeNull()
     expect(parsePushSubscription(null)).toBeNull()
+  })
+
+  it('aceita hosts dos serviços de push', () => {
+    expect(
+      parsePushSubscription({
+        endpoint: 'https://web.push.apple.com/Qabc',
+        keys: { p256dh: 'a', auth: 'b' },
+      }),
+    ).not.toBeNull()
+    expect(
+      parsePushSubscription({
+        endpoint: 'https://updates.push.services.mozilla.com/wpush/v2/abc',
+        keys: { p256dh: 'a', auth: 'b' },
+      }),
+    ).not.toBeNull()
   })
 })
 

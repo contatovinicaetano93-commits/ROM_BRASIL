@@ -18,6 +18,7 @@ import type {
 } from '@/lib/flow/types'
 import { filterCompaniesForFlowUser } from '@/lib/intranet/companies'
 import { canManageUsers } from '@/lib/flow/workflow'
+import { unsubscribeCurrentPush } from '@/lib/pwa/push-client'
 
 const COMPANY_KEY = 'rom-flow-company'
 
@@ -331,6 +332,7 @@ export function FlowClientStoreProvider({ children }: { children: ReactNode }) {
       user,
       company,
       logout: async () => {
+        await unsubscribeCurrentPush()
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
         window.location.href = '/login?logged_out=1'
       },
